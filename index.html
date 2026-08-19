@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HandFilter ✋</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+</head>
+
+<body>
+
+    <!-- BENDA TERBANG -->
+    <div class="floating floating-1">✨</div>
+    <div class="floating floating-2">💙</div>
+    <div class="floating floating-3">☁️</div>
+    <div class="floating floating-4">⭐</div>
+    <div class="floating floating-5">🌈</div>
+    <div class="floating floating-6">🦋</div>
+    <div class="floating floating-7">✦</div>
+
+    <!-- ========================= -->
+    <!-- HALAMAN PENDAFTARAN -->
+    <!-- ========================= -->
+
+    <section id="registerPage" class="page">
+
+        <div class="register-card">
+
+            <div class="logo">✋</div>
+
+            <h1>Hand<span>Filter</span></h1>
+
+            <p class="subtitle">
+                Realtime Hand Filter
+            </p>
+
+            <p class="welcome">
+                Buat akun untuk mulai menggunakan HandFilter
+            </p>
+
+            <form id="registerForm">
+
+                <div class="input-group">
+                    <label for="name">Nama</label>
+                    <input
+                        type="text"
+                        id="name"
+                        placeholder="Masukkan nama kamu"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="age">Umur</label>
+                    <input
+                        type="number"
+                        id="age"
+                        placeholder="Masukkan umur"
+                        min="1"
+                        max="100"
+                        required
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="status">Status</label>
+
+                    <select id="status" required>
+                        <option value="">Pilih status</option>
+                        <option value="Pelajar">🎓 Pelajar</option>
+                        <option value="Mahasiswa">📚 Mahasiswa</option>
+                        <option value="Umum">👤 Umum</option>
+                    </select>
+                </div>
+
+                <button
+                    type="submit"
+                    id="loginButton"
+                    class="primary-btn"
+                >
+                    🚀 Masuk
+                </button>
+
+            </form>
+
+            <p id="registerMessage"></p>
+
+            <div class="age-info">
+                🔒 Fitur ini tersedia untuk pengguna
+                <strong>14 tahun ke atas.</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================= -->
+    <!-- HALAMAN HAND FILTER -->
+    <!-- ========================= -->
+
+    <section id="gamePage" class="page hidden">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div class="brand">
+                ✋ <span>HandFilter</span>
+            </div>
+
+            <div class="user-info">
+
+                <span class="user-icon">👤</span>
+
+                <span id="userName">
+                    User
+                </span>
+
+                <span id="userAge">
+                    0 tahun
+                </span>
+
+                <button id="logoutButton" class="logout-btn">
+                    Keluar
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- KONTEN -->
+
+        <main class="main-content">
+
+            <!-- HERO -->
+
+            <section class="hero">
+
+                <p class="small-title">
+                    REALTIME HAND FILTER
+                </p>
+
+                <h2>
+                    Ubah gaya tangan,
+                    <span>ubah efeknya!</span>
+                </h2>
+
+                <p class="hero-description">
+                    Tunjukkan tanganmu ke kamera
+                    dan lihat efek berubah otomatis ✨
+                </p>
+
+            </section>
+
+
+            <!-- AREA UTAMA -->
+
+            <div class="content-grid">
+
+                <!-- CAMERA -->
+
+                <section class="camera-card">
+
+                    <div class="camera-header">
+
+                        <div id="gesture">
+                            ✋ Menunggu tangan...
+                        </div>
+
+                        <div class="camera-online">
+                            <span></span>
+                            CAMERA
+                        </div>
+
+                    </div>
+
+                    <div class="camera-box">
+
+                        <video
+                            id="video"
+                            autoplay
+                            playsinline
+                            muted>
+                        </video>
+
+                        <canvas id="canvas"></canvas>
+
+                        <div id="effect"></div>
+
+                        <div
+                            id="cameraLoading"
+                            class="camera-loading"
+                        >
+                            <div class="spinner"></div>
+                            <p>Menyalakan kamera...</p>
+                        </div>
+
+                    </div>
+
+                    <div class="filter-result">
+                        Filter:
+                        <strong id="filterName">
+                            Normal
+                        </strong>
+                    </div>
+
+                    <p id="cameraMessage" class="camera-message">
+                        Izinkan akses kamera jika diminta browser.
+                    </p>
+
+                </section>
+
+
+                <!-- FILTER -->
+
+                <aside class="filter-card">
+
+                    <div class="section-title">
+
+                        <h3>
+                            🎨 Gaya Tangan
+                        </h3>
+
+                        <p>
+                            Pilih efek atau gunakan gaya tangan
+                            untuk menggantinya otomatis.
+                        </p>
+
+                    </div>
+
+
+                    <div class="filter-list">
+
+                        <button
+                            class="filter-button active"
+                            data-filter="normal"
+                        >
+                            ✋ <span>Normal</span>
+                        </button>
+
+                        <button
+                            class="filter-button"
+                            data-filter="rainbow"
+                        >
+                            🌈 <span>Rainbow</span>
+                        </button>
+
+                        <button
+                            class="filter-button"
+                            data-filter="sparkle"
+                        >
+                            ✨ <span>Sparkle</span>
+                        </button>
+
+                        <button
+                            class="filter-button"
+                            data-filter="fire"
+                        >
+                            🔥 <span>Fire</span>
+                        </button>
+
+                        <button
+                            class="filter-button"
+                            data-filter="electric"
+                        >
+                            ⚡ <span>Electric</span>
+                        </button>
+
+                        <button
+                            class="filter-button"
+                            data-filter="blue"
+                        >
+                            💙 <span>Blue Heart</span>
+                        </button>
+
+                    </div>
+
+
+                    <div class="tips">
+
+                        <h4>💡 Tips</h4>
+
+                        <p>
+                            Pastikan tangan terlihat jelas,
+                            pencahayaan cukup, dan posisi
+                            tangan tidak terlalu jauh dari kamera.
+                        </p>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+
+            <!-- DAFTAR GESTURE -->
+
+            <section class="gesture-section">
+
+                <h3>
+                    ✋ Coba Gaya Tangan
+                </h3>
+
+                <p>
+                    Gerakkan tanganmu dan filter akan berubah otomatis.
+                </p>
+
+                <div class="gesture-grid">
+
+                    <div class="gesture-item">
+                        <span>✋</span>
+                        <strong>Telapak</strong>
+                        <small>🌈 Rainbow</small>
+                    </div>
+
+                    <div class="gesture-item">
+                        <span>✌️</span>
+                        <strong>Peace</strong>
+                        <small>✨ Sparkle</small>
+                    </div>
+
+                    <div class="gesture-item">
+                        <span>👍</span>
+                        <strong>Jempol</strong>
+                        <small>🔥 Fire</small>
+                    </div>
+
+                    <div class="gesture-item">
+                        <span>👊</span>
+                        <strong>Kepal</strong>
+                        <small>⚡ Electric</small>
+                    </div>
+
+                    <div class="gesture-item">
+                        <span>☝️</span>
+                        <strong>Satu</strong>
+                        <small>💙 Blue</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- PROFILE -->
+
+            <section class="profile-card">
+
+                <div class="avatar">
+                    👤
+                </div>
+
+                <div class="profile-info">
+
+                    <h3 id="profileName">
+                        Nama
+                    </h3>
+
+                    <p id="profileStatus">
+                        Status
+                    </p>
+
+                </div>
+
+                <div class="profile-age">
+
+                    <strong id="profileAge">
+                        0
+                    </strong>
+
+                    <span>
+                        tahun
+                    </span>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <footer>
+            Made with 💙 using HTML, CSS & JavaScript
+        </footer>
+
+    </section>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
